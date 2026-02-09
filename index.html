@@ -1,0 +1,2089 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#6cc04a" />
+  <title>QQ农场 · 全加版H5（离线单文件）</title>
+  <style>
+    :root{
+      --bg:#e9f7e6;
+      --card:#ffffffcc;
+      --ink:#1a2a1a;
+      --muted:#5c6a5c;
+      --brand:#41b349;
+      --brand2:#2a8b35;
+      --warn:#ffb020;
+      --danger:#ff4d4f;
+      --info:#4aa3ff;
+      --shadow: 0 14px 30px rgba(0,0,0,.12);
+      --shadow2: 0 10px 22px rgba(0,0,0,.10);
+      --radius: 18px;
+      --radius2: 14px;
+      --tile: 64px;
+      --dot: 10px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "PingFang SC","Microsoft YaHei", Arial;
+      color:var(--ink);
+      background:
+        radial-gradient(900px 500px at 30% 0%, #ffffffaa, transparent 60%),
+        radial-gradient(700px 400px at 90% 10%, #fff6d0aa, transparent 65%),
+        linear-gradient(180deg, #dff8d8, #e9f7e6 45%, #e6f3ff 100%);
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+    .app{max-width: 1100px;margin:0 auto;padding: 14px 14px 110px;}
+    .topbar{
+      position: sticky; top:0; z-index: 20;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, #ffffffcc, #ffffff88);
+      border: 1px solid #ffffffaa;
+      box-shadow: 0 10px 24px rgba(0,0,0,.08);
+      border-radius: 22px;
+      padding: 12px 12px;
+      margin-top: 10px;
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+    }
+    .brand{display:flex;gap:10px;align-items:center;min-width: 230px;}
+    .logo{
+      width:44px;height:44px;border-radius: 14px;
+      background:
+        radial-gradient(16px 16px at 30% 30%, #fff, transparent 55%),
+        linear-gradient(145deg, var(--brand), #7be15a);
+      box-shadow: inset 0 0 0 2px #ffffffbb, var(--shadow2);
+      position: relative;
+    }
+    .logo:after{
+      content:"";position:absolute; inset: 9px 8px 10px 10px;border-radius: 12px;
+      background:
+        radial-gradient(6px 6px at 35% 35%, #fff, transparent 60%),
+        radial-gradient(10px 10px at 60% 55%, #d6ffd0, transparent 60%),
+        linear-gradient(135deg,#2a8b35,#4bd35b);
+      opacity:.95;
+    }
+    .brand h1{font-size: 16px;margin:0;line-height: 1.1;letter-spacing: .2px;}
+    .brand small{display:block;margin-top:2px;color: var(--muted);font-size: 12px;}
+    .pillrow{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; align-items:center;}
+    .pill{
+      display:flex; gap:8px; align-items:center;
+      padding: 8px 10px; border-radius: 999px;
+      background: #fff; box-shadow: 0 6px 14px rgba(0,0,0,.08);
+      border: 1px solid #ffffffcc; font-size: 12px; color: var(--muted);
+      user-select:none;
+    }
+    .pill b{color:var(--ink); font-weight:800}
+    .btn{
+      border:0; background: linear-gradient(180deg, #fff, #f6fff5);
+      border: 1px solid #ffffffcc; box-shadow: 0 10px 20px rgba(0,0,0,.10);
+      padding: 10px 12px; border-radius: 999px;
+      font-weight: 800; cursor:pointer;
+      transition: transform .08s ease, filter .2s ease;
+      user-select:none; color: #1e2d1e;
+      display:flex; gap:8px; align-items:center; font-size: 13px;
+      position: relative;
+    }
+    .btn:active{transform: scale(.98)}
+    .btn.primary{background: linear-gradient(180deg, #66d85e, #2a8b35); color:#fff; border-color: #1f7a2b; text-shadow: 0 1px 0 rgba(0,0,0,.15);}
+    .btn.warn{background: linear-gradient(180deg,#ffd46a,#ffb020); border-color:#ffb020; color:#352200;}
+    .btn.ghost{background: #ffffffaa;}
+    .dot{
+      position:absolute; right: 6px; top: 6px;
+      width: var(--dot); height: var(--dot);
+      border-radius: 999px; background: var(--danger);
+      box-shadow: 0 8px 16px rgba(255,77,79,.35);
+      border: 2px solid #fff;
+      display:none;
+    }
+    .btn.hasDot .dot{display:block;}
+
+    .grid{
+      margin-top: 14px;
+      display:grid;
+      grid-template-columns: 320px 1fr 280px;
+      gap: 14px; align-items:start;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns: 1fr; }
+      .brand{min-width:0}
+      .topbar{flex-direction:column; align-items:stretch}
+      .pillrow{justify-content:flex-start}
+    }
+    .card{
+      background: var(--card);
+      border: 1px solid #ffffffcc;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding: 12px 12px 10px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      background: linear-gradient(180deg, #ffffffc9, #ffffff7a);
+      border-bottom: 1px solid #ffffffbb;
+    }
+    .card .hd h2{margin:0;font-size: 14px;letter-spacing: .2px;}
+    .card .bd{padding: 12px}
+
+    .friends{display:flex;flex-direction:column;gap:10px;}
+    .friend{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding: 10px; border-radius: 14px;
+      background: #fff; border: 1px solid #ffffffcc;
+      box-shadow: 0 8px 18px rgba(0,0,0,.08);
+      cursor:pointer; transition: transform .08s ease, filter .2s ease;
+      position: relative;
+    }
+    .friend:active{transform: scale(.99)}
+    .f-left{display:flex; align-items:center; gap:10px;}
+    .avatar{
+      width:42px;height:42px;border-radius: 14px;
+      background: radial-gradient(12px 12px at 30% 30%, #fff, transparent 60%),
+                 linear-gradient(145deg, #9ae6ff, #67e6a2);
+      box-shadow: inset 0 0 0 2px #ffffffbb;
+      position:relative; overflow:hidden;
+    }
+    .avatar:after{
+      content:""; position:absolute; left:10px; top:10px;
+      width:18px;height:18px;border-radius: 10px;
+      background: #ffffffc0; transform: rotate(18deg);
+    }
+    .f-name{font-weight:900; font-size: 13px;}
+    .f-sub{font-size:12px; color:var(--muted); margin-top:2px}
+    .badge{
+      font-size: 11px; padding: 6px 8px; border-radius: 999px;
+      background: #eefcf0; color: #1d6b2a;
+      border: 1px solid #d7f2db; white-space:nowrap;
+      display:flex; align-items:center; gap:6px;
+    }
+    .badge.danger{background:#fff0f0;color:#b01818;border-color:#ffd0d0}
+    .badge.warn{background:#fff6df;color:#6a4a00;border-color:#ffe3a6}
+
+    .farmWrap{display:flex; flex-direction:column; gap:12px;}
+    .farmHeader{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
+    .farmTitle{display:flex; gap:10px; align-items:center;}
+    .farmTitle h3{margin:0; font-size: 15px;}
+    .farmTitle .tag{
+      font-size:11px; color:var(--muted);
+      background:#fff; border:1px solid #ffffffcc;
+      padding: 6px 8px; border-radius: 999px;
+      box-shadow: 0 6px 14px rgba(0,0,0,.08);
+    }
+    .farm{
+      border-radius: 18px;
+      background:
+        radial-gradient(700px 220px at 20% 0%, #ffffffaa, transparent 70%),
+        linear-gradient(180deg, #c7f4b7, #8fe07e);
+      border: 1px solid #ffffffcc;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position: relative;
+    }
+    .farm:before{
+      content:""; position:absolute; inset:0;
+      background:
+        radial-gradient(240px 160px at 10% 30%, #ffffff66, transparent 65%),
+        radial-gradient(320px 160px at 90% 20%, #ffffff55, transparent 70%),
+        linear-gradient(90deg, #0000 0 15px, rgba(255,255,255,.12) 15px 16px, #0000 16px 32px);
+      opacity:.35; pointer-events:none; mix-blend-mode: overlay;
+    }
+    .field{
+      padding: 12px;
+      display:grid;
+      grid-template-columns: repeat(6, var(--tile));
+      gap: 10px;
+      justify-content:center;
+    }
+    @media (max-width: 980px){ .field{grid-template-columns: repeat(5, var(--tile))} }
+    @media (max-width: 520px){ :root{--tile: 58px} .field{grid-template-columns: repeat(4, var(--tile))} }
+    .plot{
+      width: var(--tile); height: var(--tile);
+      border-radius: 16px;
+      background:
+        radial-gradient(16px 14px at 35% 35%, #7a4d1d99, transparent 60%),
+        linear-gradient(180deg, #a66a2a, #7a4d1d);
+      box-shadow:
+        inset 0 0 0 2px rgba(255,255,255,.25),
+        0 10px 16px rgba(0,0,0,.16);
+      position: relative; cursor:pointer; user-select:none;
+      overflow:hidden;
+    }
+    .plot .soil{
+      position:absolute; inset:0;
+      background:
+        radial-gradient(18px 14px at 30% 30%, rgba(255,255,255,.18), transparent 60%),
+        radial-gradient(16px 12px at 70% 70%, rgba(0,0,0,.12), transparent 60%);
+      opacity:.9; pointer-events:none;
+    }
+    .plot .emoji{
+      position:absolute; left:50%; top:50%;
+      transform: translate(-50%,-52%);
+      font-size: 28px;
+      filter: drop-shadow(0 6px 6px rgba(0,0,0,.25));
+      transition: transform .12s ease;
+    }
+    .plot:hover .emoji{transform: translate(-50%,-55%) scale(1.02)}
+    .plot .timer{
+      position:absolute; left:8px; bottom:8px;
+      font-size: 10px; padding: 4px 6px; border-radius: 999px;
+      background: rgba(255,255,255,.85);
+      color:#203020;
+      border:1px solid rgba(255,255,255,.8);
+      box-shadow: 0 8px 16px rgba(0,0,0,.12);
+      display:none;
+    }
+    .plot.hasCrop .timer{display:inline-flex}
+    .plot .flag{
+      position:absolute; right:8px; top:8px;
+      font-size: 10px; padding: 4px 6px; border-radius: 999px;
+      background: rgba(255,255,255,.90);
+      border:1px solid rgba(255,255,255,.85);
+      box-shadow: 0 8px 16px rgba(0,0,0,.12);
+      color:#3a3a3a;
+      display:none;
+      align-items:center; gap:5px;
+      max-width: calc(100% - 12px);
+      overflow:hidden; text-overflow: ellipsis; white-space:nowrap;
+    }
+    .plot.weed .flag,.plot.pest .flag,.plot.locked .flag,.plot.protect .flag,.plot.frozen .flag,.plot.landlock .flag{display:flex}
+    .plot.weed .flag{background:#fff6df;border-color:#ffe3a6;color:#6a4a00}
+    .plot.pest .flag{background:#fff0f0;border-color:#ffd0d0;color:#b01818}
+    .plot.locked{filter: saturate(.85) brightness(.92); cursor:not-allowed; opacity:.9;}
+    .plot.locked .flag{background:#f3f3f3;color:#666;border-color:#e6e6e6}
+    .plot.frozen .flag{background:#e9f3ff;border-color:#cfe4ff;color:#255a9b}
+    .plot.protect .flag{background:#eefcf0;border-color:#d7f2db;color:#1d6b2a}
+    .plot.landlock{filter: saturate(.7) brightness(.95); cursor:not-allowed;}
+    .plot.landlock .flag{background:#f6f6f6;border-color:#eaeaea;color:#666}
+    .plot.landlock .emoji{filter: grayscale(.25) drop-shadow(0 6px 6px rgba(0,0,0,.18))}
+
+    .shopRow{display:flex; gap:10px; flex-wrap:wrap;}
+    .chip{
+      display:inline-flex; gap:8px; align-items:center;
+      padding: 9px 10px; border-radius: 999px;
+      background: #fff; border:1px solid #ffffffcc;
+      box-shadow: 0 10px 18px rgba(0,0,0,.08);
+      cursor:pointer; user-select:none; font-size: 12px;
+      transition: transform .08s ease;
+      position: relative;
+    }
+    .chip:active{transform:scale(.98)}
+    .chip.active{
+      background: linear-gradient(180deg, #66d85e, #2a8b35);
+      color:#fff; border-color:#1f7a2b;
+      text-shadow: 0 1px 0 rgba(0,0,0,.15);
+    }
+    .chip .dot{right:-2px; top:-2px; border-width:2px;}
+    .chip.hasDot .dot{display:block;}
+
+    .catalog{margin-top: 12px;display:flex;flex-direction:column;gap:10px;}
+    .item{
+      padding: 10px; border-radius: 14px;
+      background:#fff; border:1px solid #ffffffcc;
+      box-shadow: 0 10px 18px rgba(0,0,0,.08);
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+    }
+    .i-left{display:flex; gap:10px; align-items:center}
+    .i-ico{
+      width:44px;height:44px;border-radius: 16px;
+      background: radial-gradient(14px 14px at 30% 30%, #fff, transparent 60%),
+                 linear-gradient(145deg,#ffd46a,#ffb020);
+      box-shadow: inset 0 0 0 2px #ffffffbb;
+      display:grid; place-items:center;
+      font-size:22px;
+    }
+    .i-meta b{display:block; font-size: 13px;}
+    .i-meta small{display:block; margin-top:2px; color:var(--muted); font-size: 12px;}
+    .i-actions{display:flex; flex-direction:column; gap:6px; align-items:flex-end;}
+    .mini{
+      font-size: 12px; padding: 8px 10px; border-radius: 12px;
+      border: 1px solid #ffffffcc;
+      background: linear-gradient(180deg,#fff,#f7fff6);
+      box-shadow: 0 10px 18px rgba(0,0,0,.08);
+      cursor:pointer; font-weight: 900; user-select:none;
+    }
+    .mini:active{transform:scale(.98)}
+    .mini.primary{background: linear-gradient(180deg,#66d85e,#2a8b35); color:#fff; border-color:#1f7a2b}
+    .mini.danger{background: linear-gradient(180deg,#ff7b7b,#ff4d4f); color:#fff; border-color:#ff4d4f}
+    .mini.warn{background: linear-gradient(180deg,#ffd46a,#ffb020); color:#352200; border-color:#ffb020}
+    .mini.disabled{opacity:.55; cursor:not-allowed; filter: grayscale(.2);}
+
+    .log{display:flex; flex-direction:column; gap:8px; max-height: 330px; overflow:auto; padding-right: 4px;}
+    .log::-webkit-scrollbar{width:8px}
+    .log::-webkit-scrollbar-thumb{background:#00000018;border-radius:10px}
+    .msg{
+      padding: 10px; border-radius: 14px;
+      background:#fff; border:1px solid #ffffffcc;
+      box-shadow: 0 10px 18px rgba(0,0,0,.07);
+      font-size: 12px; color:#223322; line-height: 1.35;
+    }
+    .msg small{display:block; margin-top:6px; color:var(--muted)}
+    .msg.warn{border-color:#ffe3a6; background:#fff6df}
+    .msg.danger{border-color:#ffd0d0; background:#fff0f0}
+    .msg.info{border-color:#cfe4ff; background:#e9f3ff}
+
+    .modalMask{
+      position:fixed; inset:0; z-index: 50;
+      background: rgba(0,0,0,.35);
+      display:none; align-items:center; justify-content:center;
+      padding: 16px;
+    }
+    .modal{
+      width:min(560px, 100%);
+      background:#fff;
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.25);
+      overflow:hidden;
+      border:1px solid #ffffffcc;
+    }
+    .modal .mhd{
+      padding: 12px 14px;
+      background: linear-gradient(180deg,#f7fff6,#ffffff);
+      border-bottom:1px solid #f0f0f0;
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+    }
+    .modal .mhd b{font-size: 14px}
+    .modal .mbd{padding: 14px; color:#243024; font-size: 13px; line-height: 1.55}
+    .modal .mft{
+      padding: 12px 14px;
+      background: #fafafa;
+      border-top:1px solid #f0f0f0;
+      display:flex; gap:10px; justify-content:flex-end;
+      flex-wrap:wrap;
+    }
+    .xbtn{
+      width:34px;height:34px;border-radius: 12px;
+      border:1px solid #eee;background:#fff;cursor:pointer;
+      display:grid;place-items:center;
+      box-shadow: 0 10px 18px rgba(0,0,0,.08);
+      font-weight:900;
+    }
+
+    .dock{
+      position:fixed;
+      left:50%;
+      transform: translateX(-50%);
+      bottom: 14px;
+      z-index: 30;
+      width: min(980px, calc(100% - 26px));
+      padding: 10px;
+      background: rgba(255,255,255,.78);
+      border: 1px solid #ffffffcc;
+      border-radius: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.18);
+      backdrop-filter: blur(12px);
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .dock .left{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+    .dock .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end;}
+    .hint{
+      font-size: 12px; color:var(--muted);
+      padding: 8px 10px;
+      border-radius: 12px;
+      background:#fff;
+      border:1px solid #ffffffcc;
+      box-shadow: 0 10px 18px rgba(0,0,0,.08);
+      user-select:none;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 11px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      background:#f2f2f2;
+      border:1px solid #e6e6e6;
+      color:#444;
+    }
+    .subtleRow{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+      margin-top: 10px;
+    }
+    .pillLite{
+      display:inline-flex; gap:8px; align-items:center;
+      padding: 8px 10px; border-radius: 999px;
+      background:#fff; border:1px solid #ffffffcc;
+      box-shadow: 0 10px 18px rgba(0,0,0,.08);
+      font-size:12px; color:var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>QQ农场味 H5 · 全加版（仓库/任务/来访/扩建）</h1>
+          <small>离线单文件 · 本地存档 · 微信里能开（只要有链接）</small>
+        </div>
+      </div>
+      <div class="pillrow">
+        <div class="pill">等级 <b id="lv">1</b> <span style="opacity:.6">/</span> 经验 <b id="xp">0</b></div>
+        <div class="pill">金币 <b id="coin">0</b></div>
+        <div class="pill">声望 <b id="rep">0</b></div>
+        <button class="btn ghost" id="btnQuest">📌 任务<div class="dot"></div></button>
+        <button class="btn ghost" id="btnVisits">🧾 来访<div class="dot"></div></button>
+        <button class="btn ghost" id="btnSave">💾 存档</button>
+        <button class="btn primary" id="btnNewDay">⏩ 过一会儿</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- 左：好友 -->
+      <div class="card">
+        <div class="hd">
+          <h2>👥 好友列表</h2>
+          <button class="btn" id="btnAddFriend">➕ 加好友</button>
+        </div>
+        <div class="bd">
+          <div class="friends" id="friends"></div>
+          <div style="margin-top:12px; color:var(--muted); font-size:12px; line-height:1.5;">
+            小提示：好友是模拟的，但每个人农场独立。<br/>
+            你家会被偷、好友家也能偷（手别太快 😂）
+          </div>
+        </div>
+      </div>
+
+      <!-- 中：农场 -->
+      <div class="farmWrap">
+        <div class="farmHeader">
+          <div class="farmTitle">
+            <div class="avatar" id="farmAvatar" aria-hidden="true"></div>
+            <div>
+              <h3 id="farmOwner">我的农场</h3>
+              <div class="tag" id="farmTag">🏡 自家地 · 安全但也会长草</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+            <button class="btn warn" id="btnHarvestAll">🧺 一键收菜<div class="dot"></div></button>
+            <button class="btn" id="btnCleanAll">🧹 一键除草/打虫<div class="dot"></div></button>
+            <button class="btn" id="btnExpand">🧱 扩建<div class="dot"></div></button>
+            <button class="btn" id="btnBackMine" style="display:none;">↩️ 回我家</button>
+          </div>
+        </div>
+
+        <div class="farm">
+          <div class="field" id="field"></div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <h2>🏆 成就</h2>
+            <button class="btn ghost" id="btnAchievements">查看</button>
+          </div>
+          <div class="bd">
+            <div id="achShort" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
+            <div class="subtleRow">
+              <div class="pillLite" id="liteWarehouse">📦 仓库待售 <b id="unsold">0</b></div>
+              <div class="pillLite" id="liteMature">🧺 可收 <b id="matureCnt">0</b></div>
+              <div class="pillLite" id="liteDirty">🌿/🐛 问题 <b id="dirtyCnt">0</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右：商店/仓库/日志 -->
+      <div class="card">
+        <div class="hd">
+          <h2>🛒 面板</h2>
+          <button class="btn ghost" id="btnOpenCheat">🧰 修改器</button>
+        </div>
+        <div class="bd">
+          <div class="shopRow">
+            <div class="chip active" data-tab="seed">🌱 种子<div class="dot"></div></div>
+            <div class="chip" data-tab="tool">🧰 道具<div class="dot"></div></div>
+            <div class="chip" data-tab="decor">🎀 装饰<div class="dot"></div></div>
+            <div class="chip" data-tab="warehouse">📦 仓库<div class="dot"></div></div>
+          </div>
+          <div class="catalog" id="catalog"></div>
+
+          <div style="height:12px"></div>
+
+          <div class="card" style="box-shadow:none;background:#ffffff88;border-color:#ffffffbb;">
+            <div class="hd">
+              <h2>📜 动态</h2>
+              <button class="btn ghost" id="btnClearLog">清空</button>
+            </div>
+            <div class="bd">
+              <div class="log" id="log"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部快捷栏 -->
+  <div class="dock">
+    <div class="left">
+      <div class="hint">当前操作：<b id="opName">🌱 选择要种的作物</b></div>
+      <div class="hint">长按地块：<span class="kbd">手机长按</span> / 电脑：<span class="kbd">右键</span> 看详情</div>
+    </div>
+    <div class="right">
+      <button class="btn" id="btnWater">💧 浇水</button>
+      <button class="btn" id="btnProtect">🛡️ 稻草人</button>
+      <button class="btn" id="btnStealMode">🕵️ 偷菜模式</button>
+    </div>
+  </div>
+
+  <!-- 弹窗 -->
+  <div class="modalMask" id="mask">
+    <div class="modal">
+      <div class="mhd">
+        <b id="mTitle">提示</b>
+        <button class="xbtn" id="mClose">✕</button>
+      </div>
+      <div class="mbd" id="mBody"></div>
+      <div class="mft" id="mFoot"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const LS_KEY = "qqfarm_h5_save_v2";
+  const OLD_KEY = "qqfarm_h5_save_v1";
+
+  const now = () => Date.now();
+  const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
+  const fmtTime = (ms) => {
+    if (ms <= 0) return "已成熟";
+    const s = Math.ceil(ms/1000);
+    if (s < 60) return s+"s";
+    const m = Math.ceil(s/60);
+    if (m < 60) return m+"m";
+    const h = Math.ceil(m/60);
+    return h+"h";
+  };
+  const coinFmt = (n) => Math.max(0, Math.floor(n)).toLocaleString("zh-CN");
+  const dayKey = (t=Date.now()) => new Date(t).toISOString().slice(0,10); // UTC日
+  const localDayKey = (t=Date.now()) => {
+    const d = new Date(t);
+    const y=d.getFullYear(), m=(d.getMonth()+1).toString().padStart(2,"0"), dd=d.getDate().toString().padStart(2,"0");
+    return `${y}-${m}-${dd}`;
+  };
+
+  // —— 音效（超级轻量，微信也能响：需要用户点过屏幕后才稳定）
+  let audioArmed = false;
+  function beep(type="ok"){
+    try{
+      const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+      if(!audioArmed) return;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      const t = ctx.currentTime;
+      const map = {
+        ok:[660,0.06], warn:[520,0.07], danger:[220,0.09], coin:[880,0.07], ding:[740,0.08]
+      };
+      const [freq,len] = map[type] || map.ok;
+      o.frequency.setValueAtTime(freq, t);
+      o.type = "sine";
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.25, t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+len);
+      o.start(t);
+      o.stop(t+len+0.02);
+    }catch(e){}
+  }
+  window.addEventListener("pointerdown", ()=>{
+    audioArmed = true;
+    // 尝试解锁音频上下文
+    try{ beep.ctx && beep.ctx.resume && beep.ctx.resume(); }catch(e){}
+  }, {once:false, passive:true});
+
+  // 作物：卖价 sell（收进仓库后再卖）
+  const CROPS = [
+    { id:"carrot",  name:"胡萝卜",  emoji:"🥕", lv:1,  cost:  8, grow:  60*1000, sell: 18, xp:  6 },
+    { id:"corn",    name:"玉米",    emoji:"🌽", lv:2,  cost: 16, grow:  2*60*1000, sell: 38, xp:  9 },
+    { id:"tomato",  name:"番茄",    emoji:"🍅", lv:3,  cost: 26, grow:  4*60*1000, sell: 62, xp: 12 },
+    { id:"eggplant",name:"茄子",    emoji:"🍆", lv:4,  cost: 38, grow:  7*60*1000, sell: 92, xp: 16 },
+    { id:"grape",   name:"葡萄",    emoji:"🍇", lv:5,  cost: 52, grow: 12*60*1000, sell:135, xp: 22 },
+    { id:"peach",   name:"桃子",    emoji:"🍑", lv:6,  cost: 70, grow: 18*60*1000, sell:180, xp: 30 },
+    { id:"melon",   name:"西瓜",    emoji:"🍉", lv:7,  cost: 95, grow: 28*60*1000, sell:250, xp: 42 },
+    { id:"pine",    name:"菠萝",    emoji:"🍍", lv:8,  cost:130, grow: 45*60*1000, sell:360, xp: 58 },
+  ];
+
+  const TOOLS = [
+    { id:"weed", name:"除草剂", emoji:"🧹", cost: 20, desc:"清理一格杂草" },
+    { id:"pest", name:"杀虫剂", emoji:"🧪", cost: 25, desc:"清理一格害虫" },
+    { id:"water",name:"营养水", emoji:"💧", cost: 30, desc:"缩短一格成熟时间 20%" },
+    { id:"protect",name:"稻草人",emoji:"🛡️", cost: 60, desc:"让一格在 15 分钟内更不容易被偷/出虫" },
+  ];
+
+  const DECOR = [
+    { id:"fence", name:"小栅栏", emoji:"🪵", cost: 120, desc:"轻微提高防偷（全局）", buff:{ stealResist:+0.05 } },
+    { id:"dog",   name:"看门汪", emoji:"🐶", cost: 260, desc:"明显提高抓贼概率（全局）", buff:{ catchBonus:+0.10 } },
+  ];
+
+  const ACH = [
+    { id:"plant10", name:"新手农夫", desc:"累计种植 10 次", check:s=>s.stats.plant>=10, reward:{coin:80,xp:30} },
+    { id:"harv20",  name:"丰收小王子", desc:"累计收获 20 次", check:s=>s.stats.harvest>=20, reward:{coin:120,xp:40} },
+    { id:"sell10",  name:"菜贩子入门", desc:"累计卖出 10 件收成", check:s=>s.stats.soldItems>=10, reward:{coin:150,xp:40} },
+    { id:"steal5",  name:"顺手牵羊", desc:"成功偷菜 5 次", check:s=>s.stats.stealSuccess>=5, reward:{coin:150,xp:50} },
+    { id:"caught3", name:"反面教材", desc:"被抓 3 次（离谱但算你达成）", check:s=>s.stats.caught>=3, reward:{coin:60,xp:20} },
+    { id:"clean15", name:"洁癖管理员", desc:"除草/打虫 15 次", check:s=>s.stats.clean>=15, reward:{coin:90,xp:30} },
+    { id:"lv5",     name:"小有名气", desc:"达到 5 级", check:s=>s.player.lv>=5, reward:{coin:200,xp:0} },
+    { id:"land18",  name:"地主预备役", desc:"解锁 18 块地", check:s=>s.player.landUnlocked>=18, reward:{coin:260,xp:60} },
+  ];
+
+  // —— 任务系统（新手 + 日常）
+  const NEWBIE = [
+    { id:"n1", name:"第一次种植", desc:"种一次任意作物", goal:1, type:"plant", reward:{coin:40,xp:15} },
+    { id:"n2", name:"第一次收获", desc:"收一次成熟作物", goal:1, type:"harvest", reward:{coin:60,xp:20} },
+    { id:"n3", name:"第一次卖货", desc:"在仓库卖出 1 件", goal:1, type:"soldItems", reward:{coin:80,xp:25} },
+    { id:"n4", name:"第一次扩建", desc:"解锁一块新土地", goal:1, type:"expand", reward:{coin:120,xp:30} },
+  ];
+  const DAILY = [
+    { id:"d1", name:"今日勤奋", desc:"今天种植 6 次", goal:6, type:"plant", reward:{coin:120,xp:30} },
+    { id:"d2", name:"今日丰收", desc:"今天收获 6 次", goal:6, type:"harvest", reward:{coin:150,xp:35} },
+    { id:"d3", name:"今日商人", desc:"今天卖出 6 件", goal:6, type:"soldItems", reward:{coin:180,xp:40} },
+    { id:"d4", name:"今日清洁", desc:"今天清理草/虫 6 次", goal:6, type:"clean", reward:{coin:120,xp:30} },
+  ];
+
+  const FRIEND_NAMES = ["阿杰","小米","老周","可乐","小橙","阿猫","阿狗","小雨","大雄","静香","胖虎","小丸子","小新","小葵"];
+  const FARM_TAGS = ["土豪园区","摆烂试验田","佛系菜园","卷王基地","社交牛农场","深夜偷菜团","祖传老地"];
+  const rand = (a=1,b=0) => { const min=Math.min(a,b), max=Math.max(a,b); return min + Math.random()*(max-min); };
+  const randi = (a,b) => Math.floor(rand(a,b+1));
+  const pick = (arr) => arr[randi(0, arr.length-1)];
+
+  let S = null;
+
+  function getCrop(id){ return CROPS.find(c=>c.id===id); }
+
+  function makeFarm(id, owner, isMine){
+    const size = 24;
+    const plots = Array.from({length:size}).map((_,i)=>({
+      i,
+      crop: null, weed:false, pest:false,
+      protectUntil: 0, frozenUntil: 0,
+      lastStealAt: 0,
+      // landLock：地块是否开放（只对 mine 有意义；好友默认 12 开放）
+      landLock: isMine ? (i>=12) : (i>=12),
+    }));
+    return {
+      id, owner,
+      tag: pick(FARM_TAGS),
+      plots,
+      lastEventAt: Date.now() - randi(1,5)*60*1000,
+      aiMood: pick(["开心","摆烂","警觉","暴富","社恐","睡了"]),
+    };
+  }
+
+  function seedSomeActivity(farm, isMine){
+    const slots = isMine ? randi(2,5) : randi(3,7);
+    for(let k=0;k<slots;k++){
+      const idx = randi(0, 11);
+      const p = farm.plots[idx];
+      if(p.crop) continue;
+      const c = CROPS[randi(0, Math.min(3, CROPS.length-1))];
+      const plantedAt = Date.now() - randi(10, 160)*1000;
+      const matureAt = plantedAt + c.grow;
+      p.crop = { id:c.id, plantedAt, matureAt, watered:false, stolenItems:0 };
+      if(Math.random()<0.20) p.weed = true;
+      if(Math.random()<0.18) p.pest = true;
+      if(Math.random()<0.12) p.protectUntil = Date.now() + randi(2,10)*60*1000;
+    }
+  }
+
+  function defaultState(){
+    const base = {
+      version: 2,
+      t: Date.now(),
+      cheat: { infiniteCoin:false, fastGrow:false },
+      player: {
+        name:"我",
+        lv:1, xp:0,
+        coin: 120,
+        rep: 0,
+        decor: {},
+        selectedCrop: "carrot",
+        selectedTab: "seed",
+        stealMode:false,
+        usingTool:null,
+        landUnlocked: 12, // 开放地块数量（mine）
+      },
+      // 仓库：按 cropId 累计件数
+      warehouse: { items: {} }, // items[cropId] = qty
+      // 来访记录：谁来偷过、偷了多少、是否被抓/吓退
+      visits: [], // {t, who, action, cropId, qty, note}
+      // 统计
+      stats: { plant:0, harvest:0, stealSuccess:0, stealFail:0, caught:0, clean:0, expand:0, soldItems:0 },
+      achievements: {},
+      // 任务状态（新手一次性 + 每日）
+      quests: {
+        newbie: {}, // id: {claimed:true}
+        daily: { day: localDayKey(), prog: { plant:0, harvest:0, soldItems:0, clean:0 }, claimed:{} }
+      },
+      view: { type:"mine", id:null },
+      farms: { mine: makeFarm("mine", "我", true), friends: [] },
+      log: [],
+      seen: { visits:0 } // 用于红点：已看来访条数
+    };
+
+    // 初始化地块开放
+    base.farms.mine.plots.forEach((p,i)=> p.landLock = (i >= base.player.landUnlocked));
+    // 默认好友
+    const n = 6;
+    for(let i=0;i<n;i++){
+      base.farms.friends.push(makeFarm("f"+i, pick(FRIEND_NAMES), false));
+    }
+    seedSomeActivity(base.farms.mine, true);
+    base.farms.friends.forEach(f => seedSomeActivity(f,false));
+
+    base.log.unshift(makeLog("info","欢迎回到农场！种菜→收进仓库→去仓库卖货。"));
+    return base;
+  }
+
+  function migrateOld(old){
+    // 从 v1 迁到 v2：尽量保留币/等级/好友/地块
+    const n = defaultState();
+    try{
+      n.player.lv = old.player?.lv ?? n.player.lv;
+      n.player.xp = old.player?.xp ?? n.player.xp;
+      n.player.coin = old.player?.coin ?? n.player.coin;
+      n.player.rep = old.player?.rep ?? n.player.rep;
+      n.player.decor = old.player?.decor ?? n.player.decor;
+      n.player.selectedCrop = old.player?.selectedCrop ?? n.player.selectedCrop;
+      n.player.selectedTab = old.player?.selectedTab ?? n.player.selectedTab;
+
+      // 农场
+      if(old.farms?.mine) n.farms.mine = old.farms.mine;
+      if(old.farms?.friends) n.farms.friends = old.farms.friends;
+
+      // 修正结构字段
+      if(!n.stats) n.stats = { plant:0, harvest:0, stealSuccess:0, stealFail:0, caught:0, clean:0, expand:0, soldItems:0 };
+      if(old.stats){
+        n.stats.plant = old.stats.plant||0;
+        n.stats.harvest = old.stats.harvest||0;
+        n.stats.stealSuccess = old.stats.stealSuccess||0;
+        n.stats.stealFail = old.stats.stealFail||0;
+        n.stats.caught = old.stats.caught||0;
+        n.stats.clean = old.stats.clean||0;
+      }
+
+      n.log = old.log || n.log;
+
+      // mine 地块开放：按旧地块存在情况估算
+      n.player.landUnlocked = Math.max(12, Math.min(24, old.farms?.mine?.plots?.length ? 12 : 12));
+      // 给 mine 补 landLock 字段
+      n.farms.mine.plots.forEach((p,i)=>{
+        if(typeof p.landLock!=="boolean") p.landLock = (i>=n.player.landUnlocked);
+        if(p.locked!==undefined) delete p.locked; // v1字段清理
+        if(p.crop && p.crop.stolen!==undefined && p.crop.stolenItems===undefined){
+          // v1 用 stolen 金币值，这里简单转成“偷走件数”0~2
+          p.crop.stolenItems = p.crop.stolen>0 ? 1 : 0;
+          delete p.crop.stolen;
+        }
+      });
+
+      return n;
+    }catch(e){
+      return defaultState();
+    }
+  }
+
+  function save(){
+    S.t = Date.now();
+    localStorage.setItem(LS_KEY, JSON.stringify(S));
+    toast("info","已存档 ✅");
+  }
+  function saveSilently(){
+    S.t = Date.now();
+    localStorage.setItem(LS_KEY, JSON.stringify(S));
+  }
+  function load(){
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      try{ const s = JSON.parse(raw); if(s && s.version===2) return s; }catch(e){}
+    }
+    // 兼容旧版 key
+    const old = localStorage.getItem(OLD_KEY);
+    if(old){
+      try{
+        const s = JSON.parse(old);
+        if(s && s.version===1) return migrateOld(s);
+      }catch(e){}
+    }
+    return null;
+  }
+
+  /** UI refs */
+  const $ = (sel)=>document.querySelector(sel);
+  const friendsEl = $("#friends");
+  const fieldEl = $("#field");
+  const catalogEl = $("#catalog");
+  const logEl = $("#log");
+  const achShortEl = $("#achShort");
+
+  const lvEl = $("#lv"), xpEl=$("#xp"), coinEl=$("#coin"), repEl=$("#rep");
+  const farmOwnerEl = $("#farmOwner"), farmTagEl=$("#farmTag"), farmAvatarEl=$("#farmAvatar");
+  const opNameEl = $("#opName");
+  const unsoldEl = $("#unsold");
+  const matureCntEl = $("#matureCnt");
+  const dirtyCntEl = $("#dirtyCnt");
+
+  const btnHarvestAll = $("#btnHarvestAll");
+  const btnCleanAll = $("#btnCleanAll");
+  const btnExpand = $("#btnExpand");
+  const btnQuest = $("#btnQuest");
+  const btnVisits = $("#btnVisits");
+
+  const mask = $("#mask"), mTitle=$("#mTitle"), mBody=$("#mBody"), mFoot=$("#mFoot");
+  const closeModal = ()=>{mask.style.display="none"; mFoot.innerHTML="";};
+  $("#mClose").onclick = closeModal;
+  mask.addEventListener("click",(e)=>{ if(e.target===mask) closeModal(); });
+
+  /** logs */
+  function makeLog(type,text){
+    return { id: Math.random().toString(36).slice(2), t: Date.now(), type, text };
+  }
+  function toast(type, text){
+    S.log.unshift(makeLog(type,text));
+    S.log = S.log.slice(0, 80);
+    renderLog();
+    // 声音
+    if(type==="danger") beep("danger");
+    else if(type==="warn") beep("warn");
+    else beep("ding");
+  }
+
+  /** XP / level */
+  function xpNeed(lv){ return Math.floor(40 + lv*lv*12); }
+  function addXP(x){
+    if(x<=0) return;
+    S.player.xp += x;
+    while(S.player.xp >= xpNeed(S.player.lv)){
+      S.player.xp -= xpNeed(S.player.lv);
+      S.player.lv += 1;
+      toast("info",`🎉 升级啦！你现在是 ${S.player.lv} 级农夫。`);
+      const bonus = 30 + S.player.lv*10;
+      S.player.coin += bonus;
+      toast("info",`升级礼包：+${bonus} 金币`);
+      // 等级联动开放土地：每升 2 级自动给 +1 地（不超过 24）
+      if(S.player.lv % 2 === 0){
+        autoExpandLand(1, true);
+      }
+    }
+  }
+
+  /** achievements */
+  function checkAchievements(){
+    for(const a of ACH){
+      if(S.achievements[a.id]?.done) continue;
+      if(a.check(S)){
+        S.achievements[a.id] = {done:true, t: Date.now()};
+        if(a.reward.coin){ S.player.coin += a.reward.coin; }
+        if(a.reward.xp){ addXP(a.reward.xp); }
+        toast("info",`🏆 成就达成：「${a.name}」奖励 +${a.reward.coin||0}金币 +${a.reward.xp||0}经验`);
+        beep("coin");
+      }
+    }
+    renderAchShort();
+  }
+
+  /** quests */
+  function resetDailyIfNeeded(){
+    const d = localDayKey();
+    if(S.quests.daily.day !== d){
+      S.quests.daily.day = d;
+      S.quests.daily.prog = { plant:0, harvest:0, soldItems:0, clean:0 };
+      S.quests.daily.claimed = {};
+      toast("info","📌 今日任务已刷新！");
+    }
+  }
+  function questProgress(type){
+    resetDailyIfNeeded();
+    // daily prog 来自 S.quests.daily.prog
+    return S.quests.daily.prog[type] || 0;
+  }
+  function addQuestProg(type, n=1){
+    resetDailyIfNeeded();
+    if(S.quests.daily.prog[type]===undefined) S.quests.daily.prog[type]=0;
+    S.quests.daily.prog[type]+=n;
+  }
+  function canClaimNewbie(q){
+    const v = S.stats[q.type] || 0;
+    const claimed = !!S.quests.newbie[q.id]?.claimed;
+    return (!claimed && v >= q.goal);
+  }
+  function canClaimDaily(q){
+    resetDailyIfNeeded();
+    const v = questProgress(q.type);
+    const claimed = !!S.quests.daily.claimed[q.id];
+    return (!claimed && v >= q.goal);
+  }
+  function claimNewbie(q){
+    if(!canClaimNewbie(q)) return;
+    S.quests.newbie[q.id] = {claimed:true, t:Date.now()};
+    S.player.coin += q.reward.coin||0;
+    if(q.reward.xp) addXP(q.reward.xp);
+    toast("info",`✅ 领取新手任务「${q.name}」奖励 +${q.reward.coin||0}金币 +${q.reward.xp||0}经验`);
+    beep("coin");
+  }
+  function claimDaily(q){
+    if(!canClaimDaily(q)) return;
+    S.quests.daily.claimed[q.id]=true;
+    S.player.coin += q.reward.coin||0;
+    if(q.reward.xp) addXP(q.reward.xp);
+    toast("info",`✅ 领取今日任务「${q.name}」奖励 +${q.reward.coin||0}金币 +${q.reward.xp||0}经验`);
+    beep("coin");
+  }
+
+  /** visits */
+  function pushVisit(v){
+    S.visits.unshift(v);
+    S.visits = S.visits.slice(0, 80);
+  }
+
+  /** farm & events */
+  function globalStealResist(){
+    let r = 0;
+    if(S.player.decor.fence) r += 0.05;
+    return r;
+  }
+  function globalCatchBonus(){
+    let b = 0;
+    if(S.player.decor.dog) b += 0.10;
+    return b;
+  }
+
+  function currentFarm(){
+    if(S.view.type==="mine") return S.farms.mine;
+    return S.farms.friends.find(f=>f.id===S.view.id) || S.farms.mine;
+  }
+
+  function tickEvents(){
+    const all = [S.farms.mine, ...S.farms.friends];
+    const t = Date.now();
+    for(const farm of all){
+      const gap = (farm.id==="mine") ? 55*1000 : 40*1000;
+      if(t - farm.lastEventAt < gap) continue;
+      farm.lastEventAt = t;
+
+      // 好友更活跃一点
+      const baseWeed = farm.id==="mine" ? 0.20 : 0.28;
+      const basePest = farm.id==="mine" ? 0.16 : 0.22;
+      const baseSteal = farm.id==="mine" ? 0.20 : 0.08;
+
+      const roll = Math.random();
+      if(roll < baseWeed){
+        const cands = farm.plots.filter(p=>!p.landLock && p.crop && !p.weed && t>p.frozenUntil);
+        if(cands.length){
+          pick(cands).weed = true;
+          if(farm.id==="mine") toast("warn","🌿 你家地里冒草了！不清理会影响收成。");
+        }
+      } else if(roll < baseWeed + basePest){
+        const cands = farm.plots.filter(p=>!p.landLock && p.crop && !p.pest && t>p.frozenUntil);
+        if(cands.length){
+          pick(cands).pest = true;
+          if(farm.id==="mine") toast("danger","🐛 害虫来啦！赶紧杀虫，不然收成会缩水。");
+        }
+      } else if(roll < baseWeed + basePest + baseSteal){
+        // 有人来偷：只偷成熟且开放土地
+        const stealCD = 70*1000;
+        const cands = farm.plots.filter(p=>{
+          if(p.landLock || !p.crop) return false;
+          if(t < p.frozenUntil) return false;
+          if(t - p.lastStealAt < stealCD) return false;
+          return t >= p.crop.matureAt;
+        });
+        if(!cands.length) continue;
+
+        const plot = pick(cands);
+        plot.lastStealAt = t;
+
+        const prot = t < plot.protectUntil ? 0.22 : 0;
+        const resist = clamp(globalStealResist() + prot, 0, 0.35);
+        const stealSuccess = Math.random() > resist;
+
+        // 生成来访者名字：优先从好友里抽
+        const who = (Math.random()<0.75 && S.farms.friends.length) ? pick(S.farms.friends).owner : pick(["路人甲","神秘小号","隔壁老王","深夜贼手"]);
+        const c = getCrop(plot.crop.id);
+
+        if(stealSuccess){
+          // 偷走 1~2 件（QQ农场那味：偷走部分）
+          const qty = (Math.random()<0.75)?1:2;
+          plot.crop.stolenItems = (plot.crop.stolenItems||0) + qty;
+          plot.frozenUntil = t + 60*1000;
+
+          if(farm.id==="mine"){
+            pushVisit({t, who, action:"偷走", cropId:c.id, qty, note:"顺走了收成（减产）"});
+            toast("danger",`🕳️ ${who} 来你家偷走了 ${c.emoji}${c.name} x${qty}（会减产）`);
+            S.player.rep -= 1;
+          }
+        }else{
+          if(farm.id==="mine"){
+            pushVisit({t, who, action:"失败", cropId:c.id, qty:0, note:"被防住/吓退"});
+            toast("info",`🪤 ${who} 想偷 ${c.emoji}${c.name}，被防住了！`);
+            S.player.rep += 1;
+          }
+        }
+      }
+    }
+  }
+
+  /** land expansion */
+  function expandCost(nextUnlocked){
+    // 13-> cost 120, 14->150 ... 越来越贵
+    const k = Math.max(0, nextUnlocked - 12);
+    return Math.floor(120 + k*45 + Math.pow(k, 1.15)*10);
+  }
+  function autoExpandLand(n=1, free=false){
+    // free=true：等级赠送不扣钱
+    const before = S.player.landUnlocked;
+    for(let i=0;i<n;i++){
+      if(S.player.landUnlocked>=24) break;
+      const next = S.player.landUnlocked + 1;
+      const cost = expandCost(next);
+      if(!free){
+        if(!S.cheat.infiniteCoin && S.player.coin < cost){
+          toast("warn",`扩建需要 ${cost} 金币，钱不够。`);
+          break;
+        }
+        if(!S.cheat.infiniteCoin) S.player.coin -= cost;
+      }
+      S.player.landUnlocked = next;
+    }
+    if(S.player.landUnlocked>before){
+      // 更新 mine landLock
+      S.farms.mine.plots.forEach((p,i)=> p.landLock = (i>=S.player.landUnlocked));
+      S.stats.expand += (S.player.landUnlocked - before);
+      addQuestProg("expand", (S.player.landUnlocked - before)); // 让新手任务能走（虽 daily 没这个字段也无所谓）
+      toast("info",`🧱 扩建成功！已开放 ${S.player.landUnlocked}/24 块地。`);
+      beep("coin");
+    }
+  }
+
+  /** warehouse */
+  function whAdd(cropId, qty){
+    if(qty<=0) return;
+    if(!S.warehouse.items[cropId]) S.warehouse.items[cropId]=0;
+    S.warehouse.items[cropId]+=qty;
+  }
+  function whTotalUnsold(){
+    return Object.values(S.warehouse.items).reduce((a,b)=>a+(b||0),0);
+  }
+  function sellOne(cropId, qty){
+    qty = Math.floor(qty);
+    if(qty<=0) return 0;
+    const have = S.warehouse.items[cropId]||0;
+    if(have<=0) return 0;
+    const take = Math.min(have, qty);
+    const c = getCrop(cropId);
+    const money = take * (c?.sell||0);
+    S.warehouse.items[cropId] = have - take;
+    if(S.warehouse.items[cropId]===0) delete S.warehouse.items[cropId];
+    S.player.coin += money;
+    S.stats.soldItems += take;
+    addQuestProg("soldItems", take);
+    addXP(Math.floor((c?.xp||6)*0.35)*take + 2);
+    return money;
+  }
+  function sellAll(){
+    let sum = 0, items = 0;
+    for(const [cropId, qty] of Object.entries(S.warehouse.items)){
+      const money = sellOne(cropId, qty);
+      if(money>0){ sum += money; items += qty; }
+    }
+    if(sum>0){
+      toast("info",`💰 一键卖货：卖出 ${items} 件，总共 +${sum} 金币`);
+      beep("coin");
+    }else{
+      toast("warn","仓库空空的，先去收菜吧。");
+    }
+  }
+
+  /** actions */
+  function plant(p, cropId){
+    const c = getCrop(cropId);
+    if(!c) return;
+    if(S.player.lv < c.lv){ toast("warn",`等级不够：${c.name} 需要 ${c.lv} 级。`); return; }
+    if(!S.cheat.infiniteCoin && S.player.coin < c.cost){ toast("warn","金币不够，先去卖货/偷菜。"); return; }
+    if(!S.cheat.infiniteCoin) S.player.coin -= c.cost;
+
+    const plantedAt = Date.now();
+    let grow = c.grow;
+    if(S.cheat.fastGrow) grow = Math.max(10*1000, Math.floor(grow*0.18));
+
+    p.crop = { id: c.id, plantedAt, matureAt: plantedAt + grow, watered:false, stolenItems:0 };
+    p.weed = false; p.pest = false;
+
+    S.stats.plant += 1;
+    addQuestProg("plant", 1);
+    addXP(c.xp);
+
+    toast("info",`🌱 种下了 ${c.emoji} ${c.name}！预计 ${fmtTime(grow)} 后成熟。`);
+    renderAll();
+  }
+
+  function harvest(p){
+    const t = Date.now();
+    if(!p.crop) return;
+    const c = getCrop(p.crop.id);
+    if(t < p.crop.matureAt) return;
+
+    // 减产：草/虫/冻住 -> 影响“件数”
+    let qty = 1;
+    if(p.weed) qty -= 0.25;
+    if(p.pest) qty -= 0.35;
+    if(t < p.frozenUntil) qty -= 0.20;
+    qty = Math.max(0, Math.round(qty));
+
+    // 被偷：减少件数
+    const stolen = p.crop.stolenItems||0;
+    qty = Math.max(0, qty - stolen);
+
+    // 收进仓库
+    if(qty>0){
+      whAdd(c.id, qty);
+      toast("info",`🧺 收获 ${c.emoji} ${c.name} x${qty} → 已进仓库`);
+      beep("coin");
+    }else{
+      toast("warn",`😭 这块 ${c.emoji}${c.name} 被草虫/偷菜折腾没了…（收获 0）`);
+    }
+
+    S.stats.harvest += 1;
+    addQuestProg("harvest", 1);
+    addXP(Math.floor(c.xp*0.6)+2);
+
+    // 清空地块
+    p.crop = null; p.weed=false; p.pest=false;
+    renderAll();
+  }
+
+  function useToolOnPlot(p, toolId){
+    const t = Date.now();
+    if(toolId==="weed"){
+      if(!p.weed){ toast("warn","这块地没草…你在扫空气。"); return; }
+      p.weed = false; S.stats.clean += 1; addQuestProg("clean",1);
+      toast("info","🧹 杂草清理完成！");
+    }
+    if(toolId==="pest"){
+      if(!p.pest){ toast("warn","这块地没虫…你这是给土做理疗？"); return; }
+      p.pest = false; S.stats.clean += 1; addQuestProg("clean",1);
+      toast("info","🧪 害虫清理完成！");
+    }
+    if(toolId==="water"){
+      if(!p.crop){ toast("warn","没作物浇啥…"); return; }
+      if(t >= p.crop.matureAt){ toast("info","都成熟了还浇？直接收菜！"); return; }
+      const left = p.crop.matureAt - t;
+      const cut = Math.floor(left * 0.20);
+      p.crop.matureAt -= cut;
+      p.crop.watered = true;
+      toast("info",`💧 浇水成功！成熟时间缩短 ${fmtTime(cut)}。`);
+    }
+    if(toolId==="protect"){
+      p.protectUntil = Math.max(p.protectUntil, t + 15*60*1000);
+      toast("info","🛡️ 稻草人已部署！这块地更难被偷。");
+    }
+    S.player.usingTool = null;
+    opNameEl.textContent = "🌱 选择要种的作物";
+    renderAll();
+  }
+
+  function attemptSteal(p, farm){
+    const t = Date.now();
+    if(p.landLock){ toast("warn","人家这块地还没开放，你偷啥呢…"); return; }
+    if(!p.crop){ toast("warn","空地一块，偷了个寂寞。"); return; }
+    const c = getCrop(p.crop.id);
+    if(t < p.crop.matureAt){ toast("warn",`还没熟：${c.emoji} ${c.name}（${fmtTime(p.crop.matureAt - t)}）`); return; }
+
+    const protectedNow = t < p.protectUntil ? 0.22 : 0;
+    const resist = clamp(protectedNow + globalStealResist(), 0, 0.35);
+    const catchChance = clamp(0.18 + protectedNow + globalCatchBonus(), 0, 0.55);
+
+    const success = Math.random() > resist;
+
+    if(success){
+      const qty = (Math.random()<0.75)?1:2;
+      whAdd(c.id, qty);
+      addXP(6);
+      S.stats.stealSuccess += 1;
+      toast("info",`🕵️ 偷菜成功！顺走 ${c.emoji} ${c.name} x${qty} → 已进你仓库`);
+      p.frozenUntil = t + 60*1000;
+      p.crop.stolenItems = (p.crop.stolenItems||0) + qty;
+      S.player.rep -= 1;
+
+      // 偷成功也可能被抓（经典味）
+      if(Math.random() < catchChance){
+        S.stats.caught += 1;
+        S.player.rep -= 2;
+        const fine = Math.min(S.player.coin, randi(15, 40));
+        S.player.coin -= fine;
+        toast("danger",`🚨 你被抓现行了！罚款 -${fine} 金币，声望 -2`);
+      }
+    }else{
+      S.stats.stealFail += 1;
+      S.player.rep -= 1;
+      toast("warn","🪤 这波没偷到，被防住了…换块地。");
+      if(Math.random() < catchChance*0.9){
+        S.stats.caught += 1;
+        S.player.rep -= 2;
+        const fine = Math.min(S.player.coin, randi(10, 30));
+        S.player.coin -= fine;
+        toast("danger",`🚨 你还没偷到就被抓了…罚款 -${fine} 金币（惨）`);
+      }
+    }
+    renderAll();
+  }
+
+  /** UI */
+  function renderTop(){
+    lvEl.textContent = S.player.lv;
+    xpEl.textContent = S.player.xp;
+    coinEl.textContent = coinFmt(S.player.coin);
+    repEl.textContent = S.player.rep;
+
+    const unsold = whTotalUnsold();
+    unsoldEl.textContent = unsold;
+
+    // 红点：任务/来访/仓库
+    btnQuest.classList.toggle("hasDot", hasClaimableQuests());
+    btnVisits.classList.toggle("hasDot", S.visits.length > (S.seen.visits||0));
+
+    // tab 红点：仓库有货
+    const whChip = document.querySelector('.chip[data-tab="warehouse"]');
+    if(whChip) whChip.classList.toggle("hasDot", unsold>0);
+
+    // 一键按钮红点：可收 / 有草虫 / 可扩建
+    const mine = S.farms.mine;
+    const t = Date.now();
+    const mature = mine.plots.filter(p=>!p.landLock && p.crop && t>=p.crop.matureAt).length;
+    const dirty = mine.plots.filter(p=>!p.landLock && (p.weed||p.pest)).length;
+    btnHarvestAll.classList.toggle("hasDot", mature>0);
+    btnCleanAll.classList.toggle("hasDot", dirty>0);
+    btnExpand.classList.toggle("hasDot", S.player.landUnlocked<24);
+
+    matureCntEl.textContent = mature;
+    dirtyCntEl.textContent = dirty;
+  }
+
+  function plotFlag(p){
+    const t = Date.now();
+    if(p.landLock) return {text:"🧱 待扩建", cls:"landlock"};
+    if(t < p.frozenUntil) return {text:"🧊 被啃/受伤", cls:"frozen"};
+    if(t < p.protectUntil) return {text:"🛡️ 保护中", cls:"protect"};
+    if(p.pest) return {text:"🐛 害虫", cls:"pest"};
+    if(p.weed) return {text:"🌿 杂草", cls:"weed"};
+    return null;
+  }
+
+  function plotEmoji(p){
+    const t = Date.now();
+    if(p.landLock) return "🧱";
+    if(!p.crop) return "🟫";
+    const c = getCrop(p.crop.id);
+    const matured = t >= p.crop.matureAt;
+    if(matured) return "✨"+c.emoji;
+    const ratio = clamp((t - p.crop.plantedAt) / (p.crop.matureAt - p.crop.plantedAt), 0, 1);
+    if(ratio < .34) return "🌱";
+    if(ratio < .72) return "🌿";
+    return c.emoji;
+  }
+
+  function renderFriends(){
+    friendsEl.innerHTML = "";
+    const mine = S.farms.mine;
+    const list = [{id:"mine", owner:"我", farm:mine, mine:true}, ...S.farms.friends.map(f=>({id:f.id, owner:f.owner, farm:f, mine:false}))];
+
+    list.forEach(row=>{
+      const farm = row.farm;
+      const t = Date.now();
+      const matured = farm.plots.filter(p=>!p.landLock && p.crop && t>=p.crop.matureAt).length;
+      const dirty = farm.plots.filter(p=>!p.landLock && (p.weed||p.pest)).length;
+
+      const el = document.createElement("div");
+      el.className="friend";
+      el.innerHTML = `
+        <div class="f-left">
+          <div class="avatar" style="background: radial-gradient(12px 12px at 30% 30%, #fff, transparent 60%),
+            linear-gradient(145deg, ${row.mine?"#9ae6ff":"#ffd46a"}, ${row.mine?"#67e6a2":"#ffb020"})"></div>
+          <div>
+            <div class="f-name">${row.mine ? "🏡 我自己" : "🧑‍🌾 "+row.owner}</div>
+            <div class="f-sub">${farm.tag} · 心情：${farm.aiMood}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="badge ${dirty? "warn":""}">🌿/🐛 ${dirty}</div>
+          <div class="badge ${matured? "":"danger"}">🧺 ${matured}</div>
+        </div>
+      `;
+      el.onclick = ()=>{
+        if(row.mine){
+          S.view = {type:"mine", id:null};
+          $("#btnBackMine").style.display="none";
+        }else{
+          S.view = {type:"friend", id:row.id};
+          $("#btnBackMine").style.display="";
+        }
+        renderAll();
+      };
+      friendsEl.appendChild(el);
+    });
+  }
+
+  function renderField(){
+    const farm = currentFarm();
+    const isMine = (S.view.type==="mine");
+
+    farmOwnerEl.textContent = isMine ? "我的农场" : `${farm.owner} 的农场`;
+    farmTagEl.textContent = isMine ? "🏡 自家地 · 收进仓库再卖" : `🏘️ 串门中 · ${farm.tag}`;
+    farmAvatarEl.style.background =
+      isMine
+        ? "radial-gradient(12px 12px at 30% 30%, #fff, transparent 60%),linear-gradient(145deg,#9ae6ff,#67e6a2)"
+        : "radial-gradient(12px 12px at 30% 30%, #fff, transparent 60%),linear-gradient(145deg,#ffd46a,#ffb020)";
+
+    fieldEl.innerHTML = "";
+    farm.plots.forEach((p)=>{
+      const el = document.createElement("div");
+      el.className="plot";
+      const flag = plotFlag(p);
+      const t = Date.now();
+      const hasCrop = !!p.crop;
+      if(hasCrop) el.classList.add("hasCrop");
+      if(flag?.cls) el.classList.add(flag.cls);
+      if(p.weed) el.classList.add("weed");
+      if(p.pest) el.classList.add("pest");
+      if(t < p.protectUntil) el.classList.add("protect");
+      if(t < p.frozenUntil) el.classList.add("frozen");
+      if(p.landLock) el.classList.add("landlock");
+
+      const timerText = hasCrop ? fmtTime(p.crop.matureAt - t) : "";
+      el.innerHTML = `
+        <div class="soil"></div>
+        <div class="emoji">${plotEmoji(p)}</div>
+        <div class="flag">${flag ? flag.text : ""}</div>
+        <div class="timer">${timerText}</div>
+      `;
+
+      el.onclick = ()=> onPlotClick(p, farm);
+      el.oncontextmenu = (e)=>{ e.preventDefault(); showPlotDetail(p, farm); };
+
+      let pressTimer = null;
+      el.addEventListener("touchstart", ()=>{
+        pressTimer = setTimeout(()=>showPlotDetail(p, farm), 420);
+      }, {passive:true});
+      el.addEventListener("touchend", ()=>{ if(pressTimer) clearTimeout(pressTimer); }, {passive:true});
+
+      fieldEl.appendChild(el);
+    });
+  }
+
+  function renderLog(){
+    logEl.innerHTML = "";
+    S.log.slice(0, 32).forEach(m=>{
+      const el = document.createElement("div");
+      el.className = "msg " + (m.type||"");
+      const d = new Date(m.t);
+      const time = d.toLocaleString("zh-CN",{hour12:false});
+      el.innerHTML = `<div>${m.text}</div><small>${time}</small>`;
+      logEl.appendChild(el);
+    });
+  }
+
+  function renderAchShort(){
+    achShortEl.innerHTML = "";
+    const doneCount = Object.values(S.achievements).filter(x=>x?.done).length;
+    const total = ACH.length;
+
+    const pill = (txt)=> {
+      const d = document.createElement("div");
+      d.className="badge";
+      d.style.background="#fff";
+      d.style.borderColor="#ffffffcc";
+      d.style.boxShadow="0 10px 18px rgba(0,0,0,.08)";
+      d.style.padding="9px 10px";
+      d.style.borderRadius="999px";
+      d.style.fontSize="12px";
+      d.textContent = txt;
+      return d;
+    };
+
+    achShortEl.appendChild(pill(`进度：${doneCount}/${total}`));
+
+    const latest = Object.entries(S.achievements)
+      .filter(([_,v])=>v?.done)
+      .sort((a,b)=>b[1].t-a[1].t)
+      .slice(0,3)
+      .map(([id])=>ACH.find(x=>x.id===id)?.name)
+      .filter(Boolean);
+
+    if(latest.length) latest.forEach(n=> achShortEl.appendChild(pill("✅ "+n)));
+    else achShortEl.appendChild(pill("还没成就：去种/收/卖/扩建！"));
+  }
+
+  function renderCatalog(){
+    catalogEl.innerHTML = "";
+    const tab = S.player.selectedTab;
+
+    const chips = document.querySelectorAll(".chip");
+    chips.forEach(c => c.classList.toggle("active", c.dataset.tab === tab));
+
+    if(tab==="warehouse"){
+      renderWarehousePanel();
+      return;
+    }
+
+    let list = [];
+    if(tab==="seed") list = CROPS.map(c=>({type:"seed", ...c}));
+    if(tab==="tool") list = TOOLS.map(t=>({type:"tool", ...t}));
+    if(tab==="decor") list = DECOR.map(d=>({type:"decor", ...d}));
+
+    list.forEach(item=>{
+      const el = document.createElement("div");
+      el.className="item";
+
+      const lock = item.type==="seed" && S.player.lv < item.lv;
+      const owned = item.type==="decor" && !!S.player.decor[item.id];
+      const disabled = lock || (item.cost > S.player.coin && !S.cheat.infiniteCoin) || (item.type==="decor" && owned);
+
+      const sub =
+        item.type==="seed"
+          ? `成本 ${item.cost} · ${Math.round(item.grow/60000)} 分钟成熟 · 卖价 ${item.sell}`
+          : item.desc;
+
+      el.innerHTML = `
+        <div class="i-left">
+          <div class="i-ico">${item.emoji}</div>
+          <div class="i-meta">
+            <b>${item.name}${item.type==="seed"?` <span style="color:#4f6b4f;font-weight:700;font-size:12px;">(Lv.${item.lv})</span>`:""}</b>
+            <small>${sub}</small>
+          </div>
+        </div>
+        <div class="i-actions">
+          <div style="font-size:12px;color:#345;opacity:.9;">💰 ${coinFmt(item.cost||0)}</div>
+          <button class="mini primary ${disabled?"disabled":""}">${
+            item.type==="seed" ? (lock?`🔒 需${item.lv}级`:"选择") :
+            item.type==="tool" ? (disabled?"买不起":"购买并使用") :
+            (owned?"已拥有":"购买")
+          }</button>
+        </div>
+      `;
+
+      el.querySelector("button").onclick = (e)=>{
+        e.stopPropagation();
+        if(disabled){
+          if(lock) toast("warn",`等级不够：${item.name} 需要 ${item.lv} 级。`);
+          else if(!S.cheat.infiniteCoin && item.cost > S.player.coin) toast("warn","金币不够啦，先去卖货/偷菜！");
+          else if(item.type==="decor" && owned) toast("info","你已经买过这个装饰啦。");
+          return;
+        }
+
+        if(item.type==="seed"){
+          S.player.selectedCrop = item.id;
+          S.player.usingTool = null;
+          S.player.stealMode = false;
+          opNameEl.textContent = `🌱 已选择：${item.name}（点地块种）`;
+          toast("info",`已选择种子：${item.emoji} ${item.name}`);
+        }else if(item.type==="tool"){
+          if(!S.cheat.infiniteCoin) S.player.coin -= item.cost;
+          S.player.usingTool = item.id;
+          S.player.stealMode = false;
+          opNameEl.textContent = `🧰 正在使用：${item.emoji} ${item.name}（点地块）`;
+          toast("info",`已购买：${item.emoji} ${item.name}，请选择一块地使用。`);
+        }else{
+          if(!S.cheat.infiniteCoin) S.player.coin -= item.cost;
+          S.player.decor[item.id] = true;
+          toast("info",`🎀 购买成功：${item.emoji} ${item.name}（已生效）`);
+        }
+
+        renderAll();
+      };
+
+      catalogEl.appendChild(el);
+    });
+  }
+
+  function renderWarehousePanel(){
+    const items = S.warehouse.items;
+    const keys = Object.keys(items);
+
+    const head = document.createElement("div");
+    head.className="item";
+    head.innerHTML = `
+      <div class="i-left">
+        <div class="i-ico">📦</div>
+        <div class="i-meta">
+          <b>仓库</b>
+          <small>收成会先进仓库，你可以挑着卖（或者一键全卖）</small>
+        </div>
+      </div>
+      <div class="i-actions">
+        <div style="font-size:12px;color:#345;opacity:.9;">待售：${coinFmt(whTotalUnsold())} 件</div>
+        <button class="mini warn">一键卖货</button>
+      </div>
+    `;
+    head.querySelector("button").onclick = ()=>{ sellAll(); renderAll(); };
+    catalogEl.appendChild(head);
+
+    if(!keys.length){
+      const empty = document.createElement("div");
+      empty.className="item";
+      empty.innerHTML = `
+        <div class="i-left">
+          <div class="i-ico">🫙</div>
+          <div class="i-meta">
+            <b>仓库空空的</b>
+            <small>先去收菜，或者去好友家“借”一点 😏</small>
+          </div>
+        </div>
+        <div class="i-actions">
+          <button class="mini primary">去我家收菜</button>
+        </div>
+      `;
+      empty.querySelector("button").onclick = ()=>{
+        S.view = {type:"mine", id:null};
+        $("#btnBackMine").style.display="none";
+        renderAll();
+      };
+      catalogEl.appendChild(empty);
+      return;
+    }
+
+    // 按卖价排序
+    keys.sort((a,b)=> (getCrop(b)?.sell||0) - (getCrop(a)?.sell||0)).forEach(cropId=>{
+      const qty = items[cropId]||0;
+      const c = getCrop(cropId);
+      const value = qty * (c?.sell||0);
+
+      const el = document.createElement("div");
+      el.className="item";
+      el.innerHTML = `
+        <div class="i-left">
+          <div class="i-ico">${c?.emoji||"🥬"}</div>
+          <div class="i-meta">
+            <b>${c?.name||cropId} x${qty}</b>
+            <small>单价 ${c?.sell||0} · 总价 ${value}</small>
+          </div>
+        </div>
+        <div class="i-actions">
+          <button class="mini primary">卖 1</button>
+          <button class="mini warn">全卖</button>
+        </div>
+      `;
+      const [b1,b2] = el.querySelectorAll("button");
+      b1.onclick = ()=>{ const m = sellOne(cropId, 1); if(m>0) toast("info",`💰 卖出 1 件 ${c.emoji}${c.name} +${m} 金币`); renderAll(); };
+      b2.onclick = ()=>{ const m = sellOne(cropId, qty); if(m>0) toast("info",`💰 卖出 ${qty} 件 ${c.emoji}${c.name} +${m} 金币`); renderAll(); };
+      catalogEl.appendChild(el);
+    });
+  }
+
+  function showModal(title, bodyHTML, actions=[]){
+    mTitle.textContent = title;
+    mBody.innerHTML = bodyHTML;
+    mFoot.innerHTML = "";
+    actions.forEach(a=>{
+      const b = document.createElement("button");
+      b.className = "mini " + (a.cls||"");
+      b.textContent = a.text;
+      b.onclick = a.on;
+      mFoot.appendChild(b);
+    });
+    mask.style.display="flex";
+  }
+
+  function showPlotDetail(p){
+    const t = Date.now();
+    let html = "";
+
+    if(p.landLock){
+      const next = S.player.landUnlocked + 1;
+      const cost = expandCost(next);
+      html += `这块地还没开放 🧱<br/><br/>
+        扩建方式：<br/>
+        - 点右上「扩建」按钮购买新土地（当前下一块需要 <b>${cost}</b> 金币）<br/>
+        - 或者升级：每升 2 级会赠送 1 块地（最多 24）<br/>`;
+      showModal("土地未开放", html, [
+        {text:"去扩建", cls:"warn", on: ()=>{ closeModal(); openExpandModal(); }},
+        {text:"知道了", cls:"primary", on: closeModal},
+      ]);
+      return;
+    }
+
+    if(!p.crop){
+      html += `空地一块 🟫<br/><br/>你可以：<br/>- 选种子点它种植<br/>- 或者买道具玩玩（浇水/稻草人）`;
+      showModal("地块详情", html, [{text:"OK", cls:"primary", on: closeModal}]);
+      return;
+    }
+
+    const c = getCrop(p.crop.id);
+    const left = p.crop.matureAt - t;
+    const matured = left<=0;
+    const stolen = p.crop.stolenItems||0;
+
+    html += `<b>${c.emoji} ${c.name}</b><br/>`;
+    html += matured ? `状态：<b style="color:#2a8b35;">已成熟</b><br/>` : `状态：生长中（剩余 <b>${fmtTime(left)}</b>）<br/>`;
+    if(p.weed) html += `- 🌿 有杂草：会减产（件数）<br/>`;
+    if(p.pest) html += `- 🐛 有害虫：会减产（件数）<br/>`;
+    if(t < p.protectUntil) html += `- 🛡️ 保护中：更难被偷<br/>`;
+    if(t < p.frozenUntil) html += `- 🧊 受伤：短时间减产<br/>`;
+    if(stolen>0) html += `- 🕳️ 被偷走：${stolen} 件（减产）<br/>`;
+
+    showModal("地块详情", html, [{text:"知道了", cls:"primary", on: closeModal}]);
+  }
+
+  /** 点击地块 */
+  function onPlotClick(p, farm){
+    const isMineFarm = (S.view.type==="mine");
+    const t = Date.now();
+
+    if(p.landLock){
+      toast("warn","这块地还没开放：去扩建一下。");
+      openExpandModal();
+      return;
+    }
+
+    // 偷菜模式优先
+    if(S.player.stealMode && !isMineFarm){
+      attemptSteal(p, farm);
+      return;
+    }
+
+    // 工具模式
+    if(S.player.usingTool){
+      useToolOnPlot(p, S.player.usingTool);
+      return;
+    }
+
+    // 默认：种/收
+    if(!p.crop){
+      if(!isMineFarm){ toast("warn","别在人家地里硬种…想拿就偷 😂"); return; }
+      plant(p, S.player.selectedCrop);
+      return;
+    }
+
+    const c = getCrop(p.crop.id);
+    if(t >= p.crop.matureAt){
+      if(!isMineFarm){ toast("warn","这是别人家的成熟菜…开偷菜模式再点 😏"); return; }
+      harvest(p);
+    }else{
+      toast("info",`${c.emoji} ${c.name} 还在长：${fmtTime(p.crop.matureAt - t)}`);
+    }
+    renderAll();
+  }
+
+  /** 红点：任务可领？ */
+  function hasClaimableQuests(){
+    resetDailyIfNeeded();
+    const newbieClaim = NEWBIE.some(q=>canClaimNewbie(q));
+    const dailyClaim = DAILY.some(q=>canClaimDaily(q));
+    return newbieClaim || dailyClaim;
+  }
+
+  function openQuestModal(){
+    resetDailyIfNeeded();
+    const dn = localDayKey();
+    let html = `<div style="display:flex;flex-direction:column;gap:12px;">`;
+
+    html += `<div style="padding:10px;border:1px solid #eee;border-radius:14px;background:#fafafa;">
+      <b>新手任务（一次性）</b><div style="color:#567;font-size:12px;margin-top:6px;">做完就领，越早越爽。</div></div>`;
+
+    NEWBIE.forEach(q=>{
+      const v = S.stats[q.type]||0;
+      const done = v>=q.goal;
+      const claimed = !!S.quests.newbie[q.id]?.claimed;
+      const can = canClaimNewbie(q);
+      html += `
+        <div style="padding:10px;border:1px solid #eee;border-radius:14px;background:#fff;">
+          <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;">
+            <b>${claimed?"✅":"⬜"} ${q.name}</b>
+            <span style="color:#567;font-size:12px;">奖励：${q.reward.coin}💰 / ${q.reward.xp}XP</span>
+          </div>
+          <div style="color:#556;font-size:13px;margin-top:6px;">${q.desc}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+            <span style="color:#678;font-size:12px;">进度：${Math.min(v,q.goal)}/${q.goal}</span>
+            <button class="mini ${can?"primary":"disabled"}" data-q="${q.id}">${claimed?"已领取":(can?"领取":"未完成")}</button>
+          </div>
+        </div>
+      `;
+    });
+
+    html += `<div style="padding:10px;border:1px solid #eee;border-radius:14px;background:#fafafa;">
+      <b>今日任务（${dn}）</b><div style="color:#567;font-size:12px;margin-top:6px;">每天刷新，别摸鱼。</div></div>`;
+
+    DAILY.forEach(q=>{
+      const v = questProgress(q.type);
+      const claimed = !!S.quests.daily.claimed[q.id];
+      const can = canClaimDaily(q);
+      html += `
+        <div style="padding:10px;border:1px solid #eee;border-radius:14px;background:#fff;">
+          <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;">
+            <b>${claimed?"✅":"⬜"} ${q.name}</b>
+            <span style="color:#567;font-size:12px;">奖励：${q.reward.coin}💰 / ${q.reward.xp}XP</span>
+          </div>
+          <div style="color:#556;font-size:13px;margin-top:6px;">${q.desc}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+            <span style="color:#678;font-size:12px;">进度：${Math.min(v,q.goal)}/${q.goal}</span>
+            <button class="mini ${can?"primary":"disabled"}" data-d="${q.id}">${claimed?"已领取":(can?"领取":"未完成")}</button>
+          </div>
+        </div>
+      `;
+    });
+
+    html += `</div>`;
+
+    showModal("📌 任务中心", html, [
+      {text:"关闭", cls:"primary", on: closeModal}
+    ]);
+
+    // 绑定按钮
+    setTimeout(()=>{
+      document.querySelectorAll('button[data-q]').forEach(b=>{
+        b.onclick = ()=>{
+          const id = b.getAttribute("data-q");
+          const q = NEWBIE.find(x=>x.id===id);
+          claimNewbie(q);
+          openQuestModal(); // 直接刷新
+        };
+      });
+      document.querySelectorAll('button[data-d]').forEach(b=>{
+        b.onclick = ()=>{
+          const id = b.getAttribute("data-d");
+          const q = DAILY.find(x=>x.id===id);
+          claimDaily(q);
+          openQuestModal();
+        };
+      });
+    }, 0);
+  }
+
+  function openVisitsModal(){
+    // 标记为已读
+    S.seen.visits = S.visits.length;
+
+    const list = S.visits.slice(0, 40);
+    let html = `<div style="display:flex;flex-direction:column;gap:10px;">`;
+    if(!list.length){
+      html += `<div style="padding:10px;border:1px solid #eee;border-radius:14px;background:#fafafa;">
+        <b>暂无来访记录</b><div style="color:#567;font-size:12px;margin-top:6px;">等有人来偷，你就知道谁手最欠了 😄</div>
+      </div>`;
+    }else{
+      list.forEach(v=>{
+        const c = getCrop(v.cropId);
+        const d = new Date(v.t).toLocaleString("zh-CN",{hour12:false});
+        const badge =
+          v.action==="偷走" ? `<span style="color:#b01818;font-weight:900;">偷走</span>` :
+          v.action==="失败" ? `<span style="color:#2a8b35;font-weight:900;">失败</span>` :
+          `<span style="color:#555;font-weight:900;">${v.action}</span>`;
+        html += `
+          <div style="padding:10px;border:1px solid #eee;border-radius:14px;background:#fff;">
+            <div style="display:flex;justify-content:space-between;gap:10px;">
+              <b>🧑 ${v.who} · ${badge}</b>
+              <span style="color:#567;font-size:12px;">${d}</span>
+            </div>
+            <div style="margin-top:6px;color:#556;font-size:13px;">
+              目标：${c? `${c.emoji} ${c.name}` : v.cropId}
+              ${v.qty? ` ×${v.qty}` : ""} <br/>
+              <span style="color:#789;font-size:12px;">${v.note||""}</span>
+            </div>
+          </div>
+        `;
+      });
+    }
+    html += `</div>`;
+
+    showModal("🧾 好友来访记录", html, [
+      {text:"关闭", cls:"primary", on: closeModal}
+    ]);
+    renderTop();
+  }
+
+  function openExpandModal(){
+    if(S.view.type!=="mine"){
+      toast("warn","扩建只能扩你自己家。");
+      return;
+    }
+    if(S.player.landUnlocked>=24){
+      showModal("🧱 扩建", "你已经把地买满了（24/24），你是地主。", [{text:"OK", cls:"primary", on: closeModal}]);
+      return;
+    }
+    const next = S.player.landUnlocked + 1;
+    const cost = expandCost(next);
+    const can = S.cheat.infiniteCoin || S.player.coin >= cost;
+
+    const html = `
+      当前已开放：<b>${S.player.landUnlocked}/24</b> 块地<br/>
+      下一块地价格：<b>${cost}</b> 金币<br/><br/>
+      也可以通过升级获取赠送土地：每升 <b>2</b> 级送 <b>1</b> 块（上限 24）。
+    `;
+    showModal("🧱 地块扩建", html, [
+      {text: can ? `购买并解锁（-${cost}）` : "金币不够", cls: can ? "warn" : "disabled", on: ()=>{
+        if(!can) return;
+        closeModal();
+        autoExpandLand(1, false);
+        renderAll();
+      }},
+      {text:"关闭", cls:"primary", on: closeModal}
+    ]);
+  }
+
+  /** 一键操作 */
+  $("#btnHarvestAll").onclick = ()=>{
+    if(S.view.type!=="mine"){ toast("warn","一键收菜只对自己家有效。"); return; }
+    const farm = S.farms.mine;
+    let cnt=0;
+    farm.plots.forEach(p=>{
+      if(p.landLock || !p.crop) return;
+      if(Date.now()>=p.crop.matureAt){
+        cnt++;
+        harvest(p);
+      }
+    });
+    if(cnt===0) toast("info","还没有成熟的菜。再等等或浇水/加速。");
+    renderAll();
+  };
+
+  $("#btnCleanAll").onclick = ()=>{
+    const farm = currentFarm();
+    let cnt=0;
+    farm.plots.forEach(p=>{
+      if(p.landLock) return;
+      if(p.weed){ p.weed=false; cnt++; S.stats.clean++; addQuestProg("clean",1); }
+      if(p.pest){ p.pest=false; cnt++; S.stats.clean++; addQuestProg("clean",1); }
+    });
+    if(cnt===0) toast("info","挺干净的，没草没虫。");
+    else toast("info",`🧹🧪 已清理 ${cnt} 处问题。`);
+    renderAll();
+  };
+
+  $("#btnExpand").onclick = openExpandModal;
+
+  $("#btnBackMine").onclick = ()=>{
+    S.view = {type:"mine", id:null};
+    $("#btnBackMine").style.display="none";
+    renderAll();
+  };
+
+  $("#btnNewDay").onclick = ()=>{
+    // 快进：让没成熟的作物更快熟，事件也更容易触发（测试爽用）
+    const shift = 90*1000;
+    const all = [S.farms.mine, ...S.farms.friends];
+    all.forEach(f=>{
+      f.plots.forEach(p=>{
+        if(p.crop && Date.now() < p.crop.matureAt){
+          p.crop.matureAt = Math.max(Date.now()+2000, p.crop.matureAt - shift);
+        }
+      });
+      f.lastEventAt -= 35*1000;
+    });
+    toast("info",`⏩ 时间快进：作物更快成熟了 ${fmtTime(shift)}（测试用）`);
+    renderAll();
+  };
+
+  $("#btnSave").onclick = save;
+
+  $("#btnClearLog").onclick = ()=>{
+    S.log = [makeLog("info","日志已清空。继续种菜/偷菜/卖货！")];
+    renderLog();
+  };
+
+  /** tab */
+  document.querySelectorAll(".chip").forEach(ch=>{
+    ch.onclick = ()=>{
+      S.player.selectedTab = ch.dataset.tab;
+      renderCatalog();
+      renderTop();
+    };
+  });
+
+  /** 右下快捷 */
+  $("#btnWater").onclick = ()=>{
+    const it = TOOLS.find(x=>x.id==="water");
+    if(!it) return;
+    if(!S.cheat.infiniteCoin && S.player.coin < it.cost){ toast("warn","金币不够买营养水。"); return; }
+    if(!S.cheat.infiniteCoin) S.player.coin -= it.cost;
+    S.player.usingTool = "water";
+    S.player.stealMode = false;
+    opNameEl.textContent = `💧 正在使用：营养水（点地块）`;
+    toast("info","已购买营养水：请选择一块有作物的地浇水。");
+    renderAll();
+  };
+
+  $("#btnProtect").onclick = ()=>{
+    const it = TOOLS.find(x=>x.id==="protect");
+    if(!it) return;
+    if(!S.cheat.infiniteCoin && S.player.coin < it.cost){ toast("warn","金币不够买稻草人。"); return; }
+    if(!S.cheat.infiniteCoin) S.player.coin -= it.cost;
+    S.player.usingTool = "protect";
+    S.player.stealMode = false;
+    opNameEl.textContent = `🛡️ 正在使用：稻草人（点地块）`;
+    toast("info","已购买稻草人：请选择一块地部署保护。");
+    renderAll();
+  };
+
+  $("#btnStealMode").onclick = ()=>{
+    if(S.view.type==="mine"){ toast("warn","你在自己家开偷菜模式干嘛…先点个好友进去。"); return; }
+    S.player.stealMode = !S.player.stealMode;
+    S.player.usingTool = null;
+    opNameEl.textContent = S.player.stealMode ? "🕵️ 偷菜模式：点成熟作物尝试偷" : "🌱 选择要种的作物";
+    toast("info", S.player.stealMode ? "偷菜模式已开启：小心被抓！" : "偷菜模式已关闭。");
+    renderAll();
+  };
+
+  /** 添加好友 */
+  $("#btnAddFriend").onclick = ()=>{
+    const name = prompt("给你的新好友起个名字：", pick(FRIEND_NAMES));
+    if(!name) return;
+    const id = "f"+Math.random().toString(36).slice(2,7);
+    const f = makeFarm(id, name, false);
+    seedSomeActivity(f,false);
+    S.farms.friends.unshift(f);
+    toast("info",`👥 新好友「${name}」来了！去他家看看有没有成熟的菜。`);
+    renderAll();
+  };
+
+  /** 成就详情 */
+  $("#btnAchievements").onclick = ()=>{
+    const done = (id)=>!!S.achievements[id]?.done;
+    let html = `<div style="display:flex;flex-direction:column;gap:10px;">`;
+    ACH.forEach(a=>{
+      html += `
+        <div style="padding:10px;border:1px solid #eee;border-radius:14px;background:#fafafa;">
+          <div style="display:flex;justify-content:space-between;gap:10px;">
+            <b>${done(a.id)?"✅":"⬜"} ${a.name}</b>
+            <span style="color:#567; font-size:12px;">奖励：${a.reward.coin||0}💰 / ${a.reward.xp||0}XP</span>
+          </div>
+          <div style="color:#556; font-size:13px; margin-top:6px;">${a.desc}</div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+    showModal("成就列表", html, [{text:"关闭", cls:"primary", on: closeModal}]);
+  };
+
+  /** 任务 / 来访按钮 */
+  $("#btnQuest").onclick = openQuestModal;
+  $("#btnVisits").onclick = openVisitsModal;
+
+  /** 修改器 */
+  $("#btnOpenCheat").onclick = openCheat;
+  function openCheat(){
+    const on = (cond)=> cond ? "✅ 开" : "⬜ 关";
+    const html = `
+      <div style="line-height:1.7">
+        <b>🧰 修改器面板</b><br/>
+        说明：只影响你本机存档，不联网。<br/><br/>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="padding:10px;border:1px solid #eee;border-radius:14px;background:#fafafa;">
+            <b>无限金币</b>：${on(S.cheat.infiniteCoin)}<br/>
+            <span style="color:#567;font-size:12px;">打开后购买/扩建不扣钱。</span>
+          </div>
+          <div style="padding:10px;border:1px solid #eee;border-radius:14px;background:#fafafa;">
+            <b>极速生长</b>：${on(S.cheat.fastGrow)}<br/>
+            <span style="color:#567;font-size:12px;">种下去更快成熟（适合测试/爽玩）。</span>
+          </div>
+          <div style="padding:10px;border:1px solid #eee;border-radius:14px;background:#fafafa;">
+            <b>直接加资源</b><br/>
+            <span style="color:#567;font-size:12px;">金币/仓库快速加一点。</span>
+          </div>
+        </div>
+      </div>
+    `;
+    showModal("修改器", html, [
+      {text: (S.cheat.infiniteCoin?"关闭":"开启")+" 无限金币", cls:"primary", on: ()=>{S.cheat.infiniteCoin=!S.cheat.infiniteCoin; toast("info","无限金币已"+(S.cheat.infiniteCoin?"开启":"关闭")); closeModal(); renderAll();}},
+      {text: (S.cheat.fastGrow?"关闭":"开启")+" 极速生长", cls:"primary", on: ()=>{S.cheat.fastGrow=!S.cheat.fastGrow; toast("info","极速生长已"+(S.cheat.fastGrow?"开启":"关闭")); closeModal(); renderAll();}},
+      {text: "➕ 金币 +1000", cls:"warn", on: ()=>{S.player.coin+=1000; toast("info","金币 +1000（农场融资成功）"); closeModal(); renderAll();}},
+      {text: "📦 仓库塞满（每种+3）", cls:"warn", on: ()=>{
+        CROPS.forEach(c=>whAdd(c.id,3));
+        toast("info","仓库已塞满一点（每种 +3）");
+        closeModal(); renderAll();
+      }},
+      {text: "🧱 直接解锁满地（24）", cls:"warn", on: ()=>{
+        S.player.landUnlocked=24;
+        S.farms.mine.plots.forEach((p,i)=> p.landLock = false);
+        toast("info","已解锁 24/24（土地大亨）");
+        closeModal(); renderAll();
+      }},
+      {text: "重置存档", cls:"danger", on: ()=>{ if(confirm("确定要重置？所有进度会清空。")){ localStorage.removeItem(LS_KEY); localStorage.removeItem(OLD_KEY); location.reload(); } }},
+      {text: "关闭", cls:"", on: closeModal}
+    ]);
+  }
+
+  /** 彩蛋：Konami Code 打开修改器 */
+  const konami = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
+  let keybuf = [];
+  window.addEventListener("keydown",(e)=>{
+    keybuf.push(e.key);
+    keybuf = keybuf.slice(-konami.length);
+    if(keybuf.join(",").toLowerCase() === konami.join(",").toLowerCase()){
+      toast("info","🎮 彩蛋触发：打开修改器");
+      openCheat();
+      keybuf = [];
+    }
+  });
+
+  /** main render */
+  function renderAll(){
+    resetDailyIfNeeded();
+    tickEvents();
+    renderTop();
+    renderFriends();
+    renderField();
+    renderCatalog();
+    renderLog();
+    checkAchievements();
+    // 红点：chip dot 统一刷新
+    refreshChipDots();
+  }
+
+  function refreshChipDots(){
+    const unsold = whTotalUnsold();
+    const seedChip = document.querySelector('.chip[data-tab="seed"]');
+    const toolChip = document.querySelector('.chip[data-tab="tool"]');
+    const decorChip = document.querySelector('.chip[data-tab="decor"]');
+    const whChip = document.querySelector('.chip[data-tab="warehouse"]');
+
+    // 给点“QQ味”：如果你等级够但没选高等级作物，给种子红点提示
+    const bestUnlocked = CROPS.filter(c=>c.lv<=S.player.lv).sort((a,b)=>b.lv-a.lv)[0];
+    const current = getCrop(S.player.selectedCrop);
+    seedChip && seedChip.classList.toggle("hasDot", bestUnlocked && current && bestUnlocked.lv > current.lv);
+
+    // 道具红点：自家有草虫
+    const mine = S.farms.mine;
+    const dirty = mine.plots.some(p=>!p.landLock && (p.weed||p.pest));
+    toolChip && toolChip.classList.toggle("hasDot", dirty);
+
+    // 装饰红点：还没买栅栏/狗
+    const needDecor = !S.player.decor.fence || !S.player.decor.dog;
+    decorChip && decorChip.classList.toggle("hasDot", needDecor);
+
+    // 仓库红点
+    whChip && whChip.classList.toggle("hasDot", unsold>0);
+  }
+
+  /** init */
+  function boot(){
+    S = load() || defaultState();
+
+    // 结构修复（避免旧存档缺字段）
+    if(!S.warehouse) S.warehouse = {items:{}};
+    if(!S.warehouse.items) S.warehouse.items = {};
+    if(!S.visits) S.visits = [];
+    if(!S.seen) S.seen = {visits:0};
+    if(!S.quests) S.quests = { newbie:{}, daily:{ day: localDayKey(), prog:{plant:0,harvest:0,soldItems:0,clean:0}, claimed:{} } };
+    if(!S.stats) S.stats = { plant:0, harvest:0, stealSuccess:0, stealFail:0, caught:0, clean:0, expand:0, soldItems:0 };
+
+    // mine landLock 修复
+    if(!S.player.landUnlocked) S.player.landUnlocked = 12;
+    S.farms.mine.plots.forEach((p,i)=>{
+      if(typeof p.landLock!=="boolean") p.landLock = (i>=S.player.landUnlocked);
+      if(p.crop && p.crop.stolenItems===undefined) p.crop.stolenItems = 0;
+    });
+
+    tickEvents();
+    renderAll();
+
+    // 自动轻度存档
+    setInterval(()=>{ saveSilently(); }, 18*1000);
+    // 计时器刷新
+    setInterval(()=>{ renderField(); renderTop(); }, 1000);
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
